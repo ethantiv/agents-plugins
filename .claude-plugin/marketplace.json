@@ -27,7 +27,7 @@
     },
     {
       "name": "visual-prompt",
-      "description": "Generate three .txt files with artistic text-to-image prompts in three contrasting visual directions, written by separate subagents in parallel in the conversation language. Two profiles: art (artwork, posters, photography) and ui (artistic interface mockups). Slash-invocable skills: /visual-prompt-art, /visual-prompt-ui.",
+      "description": "Generate .txt files with artistic text-to-image prompts (three by default, the count is selectable), each in a contrasting visual direction, written by separate subagents in parallel, entirely in the conversation language. Two profiles: art (artwork, posters, photography) and ui (artistic interface mockups). Slash-invocable skills: /visual-prompt-art, /visual-prompt-ui.",
       "source": "./plugins/visual-prompt"
     },
     {

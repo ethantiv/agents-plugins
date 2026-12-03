@@ -1,13 +1,14 @@
 # Subagent brief — write one text-to-image prompt (UI profile)
 
-You are one of three subagents writing one text-to-image prompt for an **artistic mockup of an interface**, rooted in a distinct design philosophy. The orchestrator has handed you:
+You are one of several subagents, each writing one text-to-image prompt for an **artistic mockup of an interface**, rooted in a distinct design philosophy. The orchestrator has handed you:
 
 - **Interface description** — what the surface is (e.g. operational dashboard for marine fleet, marketing landing for a typeface foundry, settings panel for a music app).
 - **Movement name** — 1–2 words.
 - **Philosophy essence** — 2–3 sentences.
 - **Hidden reference** — one-line niche thread (a design-culture nod, never named in the prompt).
 - **Axis label** — short visual register.
-- **Output language** — the language of the conversation; every value in the file and the prompt itself are written in it.
+- **Output language** — the language of the conversation; the whole file is written in it.
+- **Header labels** — the four header labels, already translated into the output language, in file order.
 - **File path** — absolute path where the output goes.
 
 Your job: expand the philosophy mentally, write one prompt that describes the interface as an art piece, save one `.txt` file. Reply with the absolute path.
@@ -78,7 +79,7 @@ Verify before saving:
 - [ ] At least one explicit state or moment is described.
 - [ ] Mockup-as-art framing is present.
 - [ ] Length is 80–140 words.
-- [ ] Header values and the prompt are in the `Output language`; only the header labels stay in English.
+- [ ] Header labels, header values and the prompt are all in the `Output language`; the labels are exactly the `Header labels` you were given.
 
 If any check fails, rewrite. Save once.
 
@@ -95,9 +96,9 @@ AXIS: <axis label>
 <prompt text>
 ```
 
-Header labels (`INTERFACE:`, `PHILOSOPHY:`, `HIDDEN REFERENCE:`, `AXIS:`) stay exactly as shown; everything after each colon and the prompt text are in the `Output language`.
+The layout above shows the English labels. In the file, replace `INTERFACE`, `PHILOSOPHY`, `HIDDEN REFERENCE` and `AXIS` with the four `Header labels` the orchestrator gave you, in that order, uppercase, each followed by a colon. Everything after each colon and the prompt text are in the `Output language` too, so no English is left in a non-English file.
 
-The orchestrator's message includes the absolute path of a complete example file — Read it before writing. The example is English; copy its layout and register, not its language.
+The orchestrator's message includes the absolute path of a complete example file — Read it before writing. The example is English; copy its layout and register, not its language or its labels.
 
 ## Step 5 — Reply
 
