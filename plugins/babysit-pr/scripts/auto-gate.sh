@@ -1,19 +1,4 @@
 #!/usr/bin/env bash
-#
-# Decide whether a babysit-pr monitoring pass is clean enough to merge.
-#
-# Usage: auto-gate.sh < snapshot.json
-#   stdin — the JSON object emitted by pr-snapshot.sh (status == ok payload).
-#
-# Stdout: one JSON object {clean, sha}.
-#   clean — this pass is a positive green (see definition below); merge when true
-#   sha   — the PR head sha GitHub evaluated (feeds `gh pr merge --match-head-commit`)
-#
-# "clean" is positive confirmation of mergeability, not mere absence of red:
-# mergeStateStatus == CLEAN (which already requires passing required checks and
-# approvals) plus empty failing/pending/review/changes arrays and no unpushed
-# local fixes as a belt-and-suspenders. Any other mergeStateStatus (UNKNOWN, BEHIND, BLOCKED, DIRTY,
-# UNSTABLE, DRAFT) is treated as not-clean.
 
 set -uo pipefail
 

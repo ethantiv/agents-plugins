@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-#
-# Self-check for pr-snapshot.sh: runs it inside a throwaway git repo with a
-# stubbed `gh` on PATH and asserts the jq assembly logic:
-#   - paginated review pages (concatenated arrays) merge into one array
-#   - changes_requested keeps only reviewers whose LATEST review requests
-#     changes (a later APPROVED supersedes; a later COMMENTED does not)
-#   - review threads from every GraphQL page are kept, with author trust
-#   - a failed or malformed review read is gh_error, never an empty list
-#   - unpushed commits without the Babysit-PR trailer are flagged foreign
-#   - a token that may not read the check rollup gets the checks from Actions
-#     runs (latest run per workflow) and commit statuses; an unreadable source is gh_error
 
 set -uo pipefail
 
@@ -24,7 +13,6 @@ git init -q -b feature/test
 git config user.email test@test.local
 git config user.name test
 git commit -q --allow-empty -m init
-# a fake upstream one commit behind HEAD, so HEAD has one unpushed commit
 git update-ref refs/remotes/origin/feature/test HEAD
 git remote add origin "$tmp/no-such-remote"
 git config branch.feature/test.remote origin
@@ -39,9 +27,6 @@ cat > "$tmp/fixtures/pr.json" <<'EOF'
  "mergeable":"MERGEABLE","mergeStateStatus":"CLEAN","statusCheckRollup":[]}
 EOF
 
-# threads, two pages as `gh api graphql --paginate` emits them (concatenated objects):
-# page 1: one resolved (filtered out), one open from a member (trusted)
-# page 2: one open from an outsider (untrusted, proves page 2 is read)
 cat > "$tmp/fixtures/threads.json" <<'EOF'
 {"data":{"repository":{"pullRequest":{"reviewThreads":{"pageInfo":{"hasNextPage":true,"endCursor":"c1"},"nodes":[
   {"id":"T_resolved","isResolved":true,"isOutdated":false,
@@ -58,10 +43,6 @@ cat > "$tmp/fixtures/threads.json" <<'EOF'
 ]}}}}}
 EOF
 
-# two pages as `gh api --paginate` emits them: concatenated JSON arrays.
-# alice: CHANGES_REQUESTED then APPROVED  -> superseded, excluded
-# bob:   CHANGES_REQUESTED (page 2 only)  -> included (proves pagination merge)
-# carol: CHANGES_REQUESTED then COMMENTED -> COMMENTED does not supersede, included
 cat > "$tmp/fixtures/reviews_pages.json" <<'EOF'
 [{"user":{"login":"alice"},"state":"CHANGES_REQUESTED","body":"a1","submitted_at":"2026-01-01T00:00:00Z"},
  {"user":{"login":"carol"},"state":"CHANGES_REQUESTED","body":"c1","submitted_at":"2026-01-01T01:00:00Z"},
@@ -70,7 +51,6 @@ cat > "$tmp/fixtures/reviews_pages.json" <<'EOF'
  {"user":{"login":"carol"},"state":"COMMENTED","body":"c2","submitted_at":"2026-01-03T01:00:00Z"}]
 EOF
 
-# workflow 1: an older failed run superseded by a newer success; workflow 2 still running
 cat > "$tmp/fixtures/runs.json" <<'EOF'
 {"total_count":3,"workflow_runs":[
   {"workflow_id":1,"name":"Review","status":"completed","conclusion":"failure","created_at":"2026-01-01T00:00:00Z","html_url":"https://example.test/actions/runs/1"},
