@@ -6,10 +6,6 @@ argument-hint: "<file path(s) to fix, or a directory> [--audit] | on | off"
 allowed-tools: Read, Edit, Grep, Glob, Bash(touch:*), Bash(rm:*)
 ---
 
-## Agent compatibility
-
-Use the host’s native tools: Claude Code tool names below describe capabilities, not requirements to call missing tools. Invoke this skill as `/docstyle:docstyle` in Claude Code, `$docstyle:docstyle` in Codex, or `/docstyle` in Copilot CLI (use its skill picker if names collide). Take arguments from the user’s message when `$ARGUMENTS` is unavailable. Resolve relative resource paths from this SKILL.md, never from the working directory. For optional helper skills, use the host’s skill tool when available, otherwise read the installed skill’s SKILL.md; continue without helpers that are not installed. Cross-plugin references use the invocation syntax of the current host.
-
 # docstyle — apply the Google developer documentation style guide
 
 Edit the document(s) in `$ARGUMENTS` **in place** so they follow the [Google developer documentation style guide](https://developers.google.com/style). Preserve the meaning, the facts, and the technical content; change wording, style, and formatting. The full guide (70 pages) is available locally under [references/guide/](references/guide/) — never answer a style question from memory when the relevant page is one `Read` away.
@@ -49,7 +45,7 @@ With `--audit`, produce a report instead of editing. For each file list the find
 
 ## Chat style (`on` / `off`)
 
-In Claude Code the plugin ships a SessionStart hook that puts the structural rules and both Polish reference files into every new session, so Polish chat replies follow them; replies in other languages are out of its scope. It is on by default. The switch is a flag file; other hosts have no such hook, so say so there and do nothing.
+The plugin ships a SessionStart hook that puts the structural rules and both Polish reference files into every new session, so Polish chat replies follow them; replies in other languages are out of its scope. It is on by default. The switch is a flag file.
 
 - `off` → run `touch "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docstyle-chat-off"`, stop applying the rules to chat replies in this session, and confirm in one line.
 - `on` → run `rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docstyle-chat-off"`, apply the structural rules and the [Polish rules](#polish-rules) to Polish chat replies from now on, and confirm in one line.

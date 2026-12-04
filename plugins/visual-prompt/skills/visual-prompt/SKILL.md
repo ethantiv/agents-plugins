@@ -4,12 +4,6 @@ description: This skill should be used when the user asks to generate text-to-im
 allowed-tools: Read, Glob, Write, Agent, Workflow
 ---
 
-## Agent compatibility
-
-For the independent directions, use Claude Code’s Workflow/Agent tools, Codex’s native `spawn_agent` and wait tools, or Copilot CLI’s `task` tool and its available completion/status mechanism. Start all of them before waiting for completion. The Workflow/Agent examples below apply only to Claude Code. If delegation is unavailable, ask whether to produce the directions sequentially and wait for the answer. Only with that agreement may the orchestrator write the prompts itself; never claim agents ran.
-
-Use the host’s native tools: Claude Code tool names below describe capabilities, not requirements to call missing tools. Invoke this skill as `/visual-prompt:visual-prompt` in Claude Code, `$visual-prompt:visual-prompt` in Codex, or `/visual-prompt` in Copilot CLI (use its skill picker if names collide). Take arguments from the user’s message when `$ARGUMENTS` is unavailable. Resolve relative resource paths from this SKILL.md, never from the working directory. For optional helper skills, use the host’s skill tool when available, otherwise read the installed skill’s SKILL.md; continue without helpers that are not installed. Cross-plugin references use the invocation syntax of the current host.
-
 # Visual Prompt — Orchestrator
 
 Produces **N `.txt` files** (three by default, see Inputs), each holding one text-to-image prompt rooted in a different invented design philosophy. Two profiles available:
@@ -113,7 +107,7 @@ Same topic, different cultural angle each time.
 
 ### 4. Dispatch N subagents in parallel
 
-Use the host-specific delegation described in Agent compatibility — invoking this skill is the opt-in to run it. In Claude Code prefer the **Workflow tool**, then the `Agent` fallback below. N is the cap — one subagent per direction, and no extra agent to review, compare, or re-rank what they returned. The refinement checklist inside the brief is the quality gate; the orchestrator only reports paths.
+Invoking this skill is the opt-in to run it. Prefer the **Workflow tool**, then the `Agent` fallback below. If neither is available, ask whether to produce the directions sequentially and wait for the answer; only with that agreement may the orchestrator write the prompts itself, and never claim agents ran. N is the cap — one subagent per direction, and no extra agent to review, compare, or re-rank what they returned. The refinement checklist inside the brief is the quality gate; the orchestrator only reports paths.
 
 Each subagent prompt contains:
 
@@ -163,7 +157,7 @@ No summary of the prompts. No usage hints. No offer to generate more.
 - Mixing profiles inside one run — all directions stay on one profile.
 - Using `art` axes for a `ui` topic or vice versa — each profile has its own contrast table.
 - Skipping the number reservation, so two subagents collide on the same `-N` number.
-- Waiting for one subagent before starting the others. Start all of them with the host’s native delegation tools before waiting.
+- Waiting for one subagent before starting the others. Start all of them before waiting.
 - Forgetting to pass `Output language:` or `Header labels:` — the subagent then falls back to English, or the files mix English labels with values in another language.
 - Asking how many files to generate, or treating the count as part of the topic. No count stated means three.
 - Naming the hidden reference inside the seed text the subagent will read — it's a conceptual thread, not a label to mention.

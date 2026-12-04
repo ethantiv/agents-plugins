@@ -6,10 +6,6 @@ argument-hint: "<file path(s) to fix, or a directory> [--audit] [--docs]"
 allowed-tools: Read, Edit, Grep, Glob
 ---
 
-## Agent compatibility
-
-Use the host’s native tools: Claude Code tool names below describe capabilities, not requirements to call missing tools. Invoke this skill as `/docstyle:unslop` in Claude Code, `$docstyle:unslop` in Codex, or `/unslop` in Copilot CLI (use its skill picker if names collide). Take arguments from the user’s message when `$ARGUMENTS` is unavailable. Resolve relative resource paths from this SKILL.md, never from the working directory. For optional helper skills, use the host’s skill tool when available, otherwise read the installed skill’s SKILL.md; continue without helpers that are not installed. Cross-plugin references use the invocation syntax of the current host.
-
 # unslop — remove signs of AI writing
 
 Edit the document(s) in `$ARGUMENTS` **in place**, removing the telltale signs of AI-generated writing catalogued by Wikipedia's [Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing). Preserve the meaning, the facts, and the order of the argument; change only wording, style, and formatting.

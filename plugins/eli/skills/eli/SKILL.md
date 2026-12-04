@@ -12,10 +12,6 @@ Explain the subject in `$ARGUMENTS` to **a smart, mature adult who just doesn't 
 
 **Answer in the language of the user's request**; default to Polish when it is unclear. Keep code identifiers, commands, and quoted source unchanged. These instructions stay in English.
 
-## Agent compatibility
-
-Use the host’s native tools: Claude Code tool names below describe capabilities, not requirements to call missing tools. Invoke this skill as `/eli:eli` in Claude Code, `$eli:eli` in Codex, or `/eli` in Copilot CLI (use its skill picker if names collide). Take arguments from the user’s message when `$ARGUMENTS` is unavailable.
-
 ## Resolve the subject
 
 - **No subject in `$ARGUMENTS` or the user’s message** → use a clear referent from the conversation (for example, "explain that"). If none is clear, ask in one sentence what to explain.
