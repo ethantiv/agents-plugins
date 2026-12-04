@@ -19,12 +19,12 @@ bash plugins/docstyle/hooks/test/test-chat-style.sh
 Each plugin lives in `plugins/<name>/` with skills auto-discovered from `skills/<skill>/SKILL.md`. Manifests that must stay in sync:
 
 - `.claude-plugin/marketplace.json` lists every plugin (Claude Code). Its `description` mirrors the plugin's `plugin.json` description.
-- `.agents/plugins/marketplace.json` lists only the Codex/Copilot-compatible plugins: `eli`, `refine`, `unslop`, `visual-prompt`, `docstyle`. Its entries use `"source": {"source": "local", "path": "./plugins/<name>"}`, not the plain string of the Claude marketplace.
-- Those five plugins have three manifests with the same `version` and `description`: `.claude-plugin/plugin.json` (Claude Code), `.codex-plugin/plugin.json` (Codex, adds `skills` and `interface`), and a root `plugin.json` (Copilot CLI). The Codex manifest repeats the description in `interface.longDescription`; keep it equal.
+- `.agents/plugins/marketplace.json` lists only the Codex/Copilot-compatible plugins: `eli`, `refine`, `visual-prompt`, `docstyle`. Its entries use `"source": {"source": "local", "path": "./plugins/<name>"}`, not the plain string of the Claude marketplace.
+- Those four plugins have three manifests with the same `version` and `description`: `.claude-plugin/plugin.json` (Claude Code), `.codex-plugin/plugin.json` (Codex, adds `skills` and `interface`), and a root `plugin.json` (Copilot CLI). The Codex manifest repeats the description in `interface.longDescription`; keep it equal.
 
 When changing a plugin's behavior, bump its `version` in every manifest it has. When adding a plugin or changing which hosts it supports, update both marketplaces and the Polish README (plugin list, `Wymagania`, and the Codex and Copilot sections).
 
-Skills for the five cross-host plugins must not assume Claude-only tools: each `SKILL.md` has an `## Agent compatibility` section mapping to the host's equivalents (for example `ask_user` or numbered chat choices instead of `AskUserQuestion`; `spawn_agent` / `task` instead of Workflow/Agent).
+Skills for the four cross-host plugins must not assume Claude-only tools: each `SKILL.md` has an `## Agent compatibility` section mapping to the host's equivalents (for example `ask_user` or numbered chat choices instead of `AskUserQuestion`; `spawn_agent` / `task` instead of Workflow/Agent).
 
 Cross-host skills reference bundled files by paths relative to their `SKILL.md` (`references/index.md`); only the Claude-only `babysit-pr` uses `${CLAUDE_PLUGIN_ROOT}/...`.
 
@@ -47,7 +47,7 @@ Constraints behind the scripts:
 
 ## docstyle chat-style hook
 
-`plugins/docstyle/hooks/hooks.json` registers a Claude Code-only SessionStart hook; `hooks.json` runs `chat-style.sh` three times (`core`, `polish-a`, `polish-b`) because Claude Code swaps hook stdout over 10,000 characters for a file path and a preview. `core` prints a preamble plus the `## Core rules` section cut out of `SKILL.md` (keep that heading); the Polish parts print `references/polish/plain-polish.md` and `polish-patterns.md`, split at the `## Formulaic AI Structures` heading. `references/polish/` in docstyle and the miodkuj files in `plugins/unslop/skills/unslop/references/` are verbatim copies of [miodkuj](https://github.com/bartekpucek/miodkuj) (MIT); refresh them from upstream instead of editing. `/docstyle:docstyle off|on` creates or removes the flag file `${CLAUDE_CONFIG_DIR:-~/.claude}/docstyle-chat-off`, which silences the hook.
+`plugins/docstyle/hooks/hooks.json` registers a Claude Code-only SessionStart hook; `hooks.json` runs `chat-style.sh` three times (`core`, `polish-a`, `polish-b`) because Claude Code swaps hook stdout over 10,000 characters for a file path and a preview. The hook targets Polish chat only: `core` prints a preamble with the structural rules and two limits (cluster rule, register restraint); the Polish parts print `references/polish/plain-polish.md` and `polish-patterns.md`, split at the `## Formulaic AI Structures` heading. `skills/docstyle/references/polish/` and the miodkuj files in `skills/unslop/references/` are verbatim copies of [miodkuj](https://github.com/bartekpucek/miodkuj) (MIT); refresh them from upstream instead of editing. The unslop skill (`/docstyle:unslop`) lives in the same plugin and reads the Polish catalog through `../docstyle/references/polish/`, so keep the single copy there; unslop's overrides of the catalog are in its `SKILL.md` (`## Polish catalog notes`). `/docstyle:unslop --docs` chains the docstyle workflow after the unslop pass. `/docstyle:docstyle off|on` creates or removes the flag file `${CLAUDE_CONFIG_DIR:-~/.claude}/docstyle-chat-off`, which silences the hook.
 
 ## Distribution
 

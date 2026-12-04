@@ -49,15 +49,15 @@ With `--audit`, produce a report instead of editing. For each file list the find
 
 ## Chat style (`on` / `off`)
 
-In Claude Code the plugin ships a SessionStart hook that puts the core rules and both Polish reference files into every new session, so chat replies follow them. It is on by default. The switch is a flag file; other hosts have no such hook, so say so there and do nothing.
+In Claude Code the plugin ships a SessionStart hook that puts the structural rules and both Polish reference files into every new session, so Polish chat replies follow them; replies in other languages are out of its scope. It is on by default. The switch is a flag file; other hosts have no such hook, so say so there and do nothing.
 
 - `off` → run `touch "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docstyle-chat-off"`, stop applying the rules to chat replies in this session, and confirm in one line.
-- `on` → run `rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docstyle-chat-off"`, apply the core rules to chat replies from now on (language scope as in the hard rules), and confirm in one line.
+- `on` → run `rm -f "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/docstyle-chat-off"`, apply the structural rules and the [Polish rules](#polish-rules) to Polish chat replies from now on, and confirm in one line.
 
 ## Scope boundaries
 
-- The file workflow applies only to documentation being created, edited, or audited. Chat replies follow the core rules only through the chat-style hook; never restyle commit messages or unrelated prose.
-- Removing AI-writing patterns (negative parallelisms, fake-profound kickers, AI vocabulary) beyond the Polish rules is a different job: if the unslop plugin is installed, use `/unslop:unslop` for it.
+- The file workflow applies only to documentation being created, edited, or audited. Chat replies follow the structural and Polish rules only through the chat-style hook; never restyle commit messages or unrelated prose.
+- Removing AI-writing patterns (negative parallelisms, fake-profound kickers, AI vocabulary) beyond the Polish rules is a different job: use this plugin's unslop skill (`/docstyle:unslop`) for it.
 - This skill styles developer documentation; leave fiction, marketing copy, and conversational text alone.
 
 ---

@@ -1,8 +1,10 @@
 # agents-plugins
 
-Marketplace wtyczek dla [Claude Code](https://claude.com/claude-code). Wtyczki `docstyle`, `eli`, `refine`, `unslop` i `visual-prompt` działają też w Codex i GitHub Copilot CLI.
+Marketplace wtyczek dla [Claude Code](https://claude.com/claude-code). Wtyczki `docstyle`, `eli`, `refine` i `visual-prompt` działają też w Codex i GitHub Copilot CLI.
 
-Dostępne wtyczki: `babysit-pr`, `docstyle`, `eli`, `refine`, `unslop` i `visual-prompt`. Wtyczki są od siebie niezależne, więc instaluj tylko te, których potrzebujesz.
+Dostępne wtyczki: `babysit-pr`, `docstyle`, `eli`, `refine` i `visual-prompt`. Wtyczki są od siebie niezależne, więc instaluj tylko te, których potrzebujesz.
+
+Wtyczka `docstyle` ma dwa skille: `docstyle` stosuje przewodnik stylu Google do dokumentacji technicznej, a `unslop` usuwa z tekstu wzorce pisania AI. Jeśli masz zainstalowaną dawną wtyczkę `unslop`, odinstaluj ją i używaj `/docstyle:unslop`.
 
 ## Instalacja w Claude Code
 
@@ -12,10 +14,10 @@ Dostępne wtyczki: `babysit-pr`, `docstyle`, `eli`, `refine`, `unslop` i `visual
    claude plugin marketplace add ethantiv/agents-plugins
    ```
 
-2. Zainstaluj wtyczkę, na przykład `unslop`:
+2. Zainstaluj wtyczkę, na przykład `docstyle`:
 
    ```bash
-   claude plugin install unslop@ethantiv-plugins
+   claude plugin install docstyle@ethantiv-plugins
    ```
 
 3. Sprawdź instalację:
@@ -30,16 +32,16 @@ W sesji Claude Code możesz zamiast tego użyć poleceń `/plugin marketplace ad
 
 ```sh
 codex plugin marketplace add ethantiv/agents-plugins
-codex plugin add unslop@ethantiv-plugins
+codex plugin add docstyle@ethantiv-plugins
 ```
 
-Uruchom sesję ponownie i wywołaj skill jako `$<wtyczka>:<skill>`, na przykład `$unslop:unslop`.
+Uruchom sesję ponownie i wywołaj skill jako `$<wtyczka>:<skill>`, na przykład `$docstyle:unslop`.
 
 ## Instalacja w GitHub Copilot CLI
 
 ```sh
 copilot plugin marketplace add ethantiv/agents-plugins
-copilot plugin install unslop@ethantiv-plugins
+copilot plugin install docstyle@ethantiv-plugins
 ```
 
 Rozpocznij nową sesję i wywołaj skill jako `/<skill>`, na przykład `/unslop`. Jeśli dwie wtyczki mają skill o tej samej nazwie, wybierz go z listy skilli.

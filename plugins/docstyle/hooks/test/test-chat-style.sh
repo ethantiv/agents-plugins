@@ -7,7 +7,8 @@ trap 'rm -rf "$CLAUDE_CONFIG_DIR"' EXIT
 
 out="$(bash "$hook")"
 grep -q "docstyle chat style" <<<"$out" || { echo "FAIL: preamble missing"; exit 1; }
-grep -q "second person" <<<"$out" || { echo "FAIL: core rules missing"; exit 1; }
+grep -q "second person" <<<"$out" || { echo "FAIL: structural rules missing"; exit 1; }
+grep -q "Cluster rule" <<<"$out" || { echo "FAIL: cluster rule missing"; exit 1; }
 grep -q "^## " <<<"$out" && { echo "FAIL: leaked a section heading"; exit 1; }
 
 a="$(bash "$hook" polish-a)"; b="$(bash "$hook" polish-b)"

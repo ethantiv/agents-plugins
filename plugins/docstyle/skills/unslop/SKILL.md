@@ -2,13 +2,13 @@
 name: unslop
 description: >-
   This skill should be used when the user asks to "unslop" a document, "remove AI slop", "fix AI-generated text", "make this sound human", "remove signs of AI writing", "humanize this text", "this reads like ChatGPT", "usuń AI-slop", "odslopuj", "popraw tekst po LLM", "zredaguj tekst wygenerowany przez AI", "ten tekst brzmi jak AI", or wants a document edited according to Wikipedia's "Signs of AI writing". Also covers audit-only requests: "audit this text for AI slop", "tylko audyt", "wskaż problemy bez poprawiania". Edits Polish and English documents in place, or returns the revised text in chat when the text is pasted; for Polish it additionally covers officialese and bureaucratic heaviness while keeping the original register.
-argument-hint: "<file path(s) to fix, or a directory> [--audit]"
+argument-hint: "<file path(s) to fix, or a directory> [--audit] [--docs]"
 allowed-tools: Read, Edit, Grep, Glob
 ---
 
 ## Agent compatibility
 
-Use the host’s native tools: Claude Code tool names below describe capabilities, not requirements to call missing tools. Invoke this skill as `/unslop:unslop` in Claude Code, `$unslop:unslop` in Codex, or `/unslop` in Copilot CLI (use its skill picker if names collide). Take arguments from the user’s message when `$ARGUMENTS` is unavailable. Resolve relative resource paths from this SKILL.md, never from the working directory. For optional helper skills, use the host’s skill tool when available, otherwise read the installed skill’s SKILL.md; continue without helpers that are not installed. Cross-plugin references use the invocation syntax of the current host.
+Use the host’s native tools: Claude Code tool names below describe capabilities, not requirements to call missing tools. Invoke this skill as `/docstyle:unslop` in Claude Code, `$docstyle:unslop` in Codex, or `/unslop` in Copilot CLI (use its skill picker if names collide). Take arguments from the user’s message when `$ARGUMENTS` is unavailable. Resolve relative resource paths from this SKILL.md, never from the working directory. For optional helper skills, use the host’s skill tool when available, otherwise read the installed skill’s SKILL.md; continue without helpers that are not installed. Cross-plugin references use the invocation syntax of the current host.
 
 # unslop — remove signs of AI writing
 
@@ -16,11 +16,11 @@ Edit the document(s) in `$ARGUMENTS` **in place**, removing the telltale signs o
 
 ## Workflow
 
-1. **Resolve targets.** If `$ARGUMENTS` contains the flag `--audit`, strip it and run in audit mode (see below) instead of editing. The rest of `$ARGUMENTS` may hold one or more file paths (any text format) or a directory (expand it with `Glob` patterns `**/*.md` and `**/*.txt`; files with other extensions inside a directory are skipped — name them explicitly to include them). **Pasted text** (the text itself is in the user's message instead of a path) → follow [Pasted text](#pasted-text-edit-mode) instead of steps 2–4's file edits. Empty → if another skill loaded this one as an editing pass, or a drafting task is already in progress in the conversation, skip the workflow and apply the pattern catalog below to all prose produced from that point on; otherwise ask in one sentence for the text or the file to fix — don't guess.
+1. **Resolve targets.** If `$ARGUMENTS` contains the flag `--audit`, strip it and run in audit mode (see below) instead of editing. If it contains the flag `--docs`, strip it and add the [docs pass](#docs-pass---docs) after this workflow. The rest of `$ARGUMENTS` may hold one or more file paths (any text format) or a directory (expand it with `Glob` patterns `**/*.md` and `**/*.txt`; files with other extensions inside a directory are skipped — name them explicitly to include them). **Pasted text** (the text itself is in the user's message instead of a path) → follow [Pasted text](#pasted-text-edit-mode) instead of steps 2–4's file edits. Empty → if another skill loaded this one as an editing pass, or a drafting task is already in progress in the conversation, skip the workflow and apply the pattern catalog below to all prose produced from that point on; otherwise ask in one sentence for the text or the file to fix — don't guess.
 2. **Read each file whole** (long files in sequential chunks) and detect its language. Apply the shared patterns below plus the matching vocabulary table. For mixed-language files, apply each language's rules to its own passages. If the text contains Polish, also `Read` these and apply them to the Polish passages:
-   - [references/polish-patterns.md](references/polish-patterns.md) — always: the full Polish pattern catalog with its false-positive guards.
+   - [../docstyle/references/polish/polish-patterns.md](../docstyle/references/polish/polish-patterns.md) — always: the full Polish pattern catalog with its false-positive guards, read under the [Polish catalog notes](#polish-catalog-notes). The catalog lives in the sibling docstyle skill of this plugin; resolve the path from this SKILL.md.
    - [references/registers.md](references/registers.md) — always: pick the register (public, business, technical, academic, legal, opinion) before editing; register fit beats generic naturalness.
-   - [references/plain-polish.md](references/plain-polish.md) — for public-facing, instructional, civic, UX, or broad-audience text: plain-Polish principles and the list of content never to simplify away. It never licenses a register change; formal text stays formal.
+   - [../docstyle/references/polish/plain-polish.md](../docstyle/references/polish/plain-polish.md) — for public-facing, instructional, civic, UX, or broad-audience text: plain-Polish principles and the list of content never to simplify away. It never licenses a register change; formal text stays formal.
    - [references/voice-calibration.md](references/voice-calibration.md) — for personal, marketing, newsletter, social, or opinion text.
    - [references/examples.md](references/examples.md) — before → after models, for ambiguous cases and translated word choices.
    - [references/eval.md](references/eval.md) — the pass/fail gate to run before the summary. Its "Edit Mode" checks apply to pasted text; for files, steps 3–4 of this workflow decide the output form ("Embedded Or File Mode"), and for audits the audit mode of this skill does.
@@ -35,6 +35,17 @@ Hard rules:
 - **Keep the register.** Formal stays formal, casual stays casual — unslopping is not informalizing. Academic hedging, citations, and conventional passive methods language stay; in legal text the obligated party and the legal force stay. Requests to simplify or informalize a Polish text ("uprość", "napisz prościej", "prosty język") are a deliberate register change, not this skill's job: say so instead of simplifying.
 - **Prefer deletion over substitution.** Most slop sentences add nothing; the best fix is usually cutting, not rephrasing. The document should get shorter.
 - **Preserve document structure** (heading hierarchy, section order), except where the structure itself is a slop pattern listed below.
+
+## Polish catalog notes
+
+These override the catalog in `polish-patterns.md`:
+
+- **Cluster rule.** The catalog lists cluster-sensitive signals, not absolute bans. One `kluczowy`, one triad, one passive sentence proves nothing — a competent human writes all of these occasionally. Act when several items cluster in a passage, and check each pattern's "Keep" or false-positive guard before editing. When in doubt, leave the sentence alone; a false positive that flattens correct formal Polish is worse than a missed hit.
+- **Register restraint.** Switch to direct address (`należy złożyć wniosek` → `złóż wniosek`) only where the register already allows it; unslopping never informalizes.
+
+## Docs pass (`--docs`)
+
+For technical documentation (README, tutorial, how-to, API reference, user guide). After the unslop pass, `Read` the sibling docstyle skill, [../docstyle/SKILL.md](../docstyle/SKILL.md), and run its workflow on the same files: the full Google developer documentation style guide for English prose, the structural rules plus the Polish rules for Polish. With `--audit`, run both audits and report them one after the other. Without `--docs`, never apply the Google guide: it changes register, which this skill otherwise preserves.
 
 ## Pasted text (edit mode)
 
@@ -114,4 +125,4 @@ The pass is done when the file reads like a competent human wrote it: varied sen
 
 ---
 
-Patterns 16–17 and the negative-listing and leave-clean-text rules are adapted from [miodkuj](https://github.com/bartekpucek/miodkuj); `references/registers.md`, `voice-calibration.md`, `examples.md`, `eval.md`, `plain-polish.md`, and the catalog in `polish-patterns.md` are copied from it verbatim. Copyright (c) 2026 Bartek Pucek, MIT License.
+Patterns 16–17 and the negative-listing and leave-clean-text rules are adapted from [miodkuj](https://github.com/bartekpucek/miodkuj); `references/registers.md`, `voice-calibration.md`, `examples.md`, and `eval.md` are copied from it verbatim, as are `plain-polish.md` and `polish-patterns.md` in the docstyle skill's `references/polish/`. Copyright (c) 2026 Bartek Pucek, MIT License.

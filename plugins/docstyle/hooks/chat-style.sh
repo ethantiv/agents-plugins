@@ -10,10 +10,15 @@ core)
   cat <<'PREAMBLE'
 # docstyle chat style
 
-Write your chat replies in this session in the style of the Google developer documentation style guide. The core rules follow. Apply the full set to English replies; to replies in other languages apply only the structural rules (second person, active voice, present tense, conditions before instructions, list and heading discipline, descriptive links, no future promises, no excessive claims) and never anglicize spelling, punctuation, or word choice. To Polish replies also apply the docstyle Polish rules, which arrive as two more hook outputs. The user's own instructions and output style win where they conflict. Switch off with `/docstyle:docstyle off`.
+Chat replies in this session are in Polish. Write them by the structural rules of the Google developer documentation style guide: second person, active voice, present tense, conditions before instructions, numbered lists for sequences and bulleted lists for unordered sets, headings only for real sections, descriptive link text, no promises about future features, no excessive claims. Never anglicize spelling, punctuation, or word choice.
 
+Also apply the docstyle Polish rules, which arrive as two more hook outputs, within two limits:
+
+- **Cluster rule.** The Polish patterns are cluster-sensitive signals, not absolute bans. One `kluczowy`, one triad, or one passive sentence is fine; avoid them when several would cluster in a passage, and honor each pattern's "Keep" list and false-positive guard.
+- **Register restraint.** Keep the register the conversation already has; plain Polish never means artificially casual.
+
+These rules cover Polish replies only; replies in other languages are out of scope. The user's own instructions and output style win where they conflict. Switch off with `/docstyle:docstyle off`.
 PREAMBLE
-  awk '/^## Core rules/{p=1;next} /^## /{p=0} p' "$skill/SKILL.md"
   ;;
 polish-a)
   printf '# docstyle Polish rules (part 1 of 2)\n\nWhen you write Polish in this session, in chat or in documents, keep these patterns out of your own text; the fixes show what to write instead.\n\n'
