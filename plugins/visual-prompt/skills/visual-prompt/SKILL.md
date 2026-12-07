@@ -18,7 +18,7 @@ Explicit entry points (sibling skills in this plugin, slash-invocable):
 - `visual-prompt-ui` (`/visual-prompt-ui <topic>`) → forces `ui` profile.
 - Natural-language trigger → this orchestrator infers the profile (mentions of `dashboard`, `interface`, `landing page`, `mobile screen`, `website mockup`, `admin panel` → `ui`; otherwise `art`). If unsure, ask once before dispatching.
 
-Normally N independent subagents, one per file, write the prompts in parallel. The only exception is the user-approved sequential fallback described above.
+Normally N independent subagents, one per file, write the prompts in parallel. The only exception is the user-approved sequential fallback described in step 4.
 
 ## Inputs
 
@@ -29,7 +29,7 @@ Normally N independent subagents, one per file, write the prompts in parallel. T
 
 ## Output language
 
-The files come out in the language of the conversation, not in English by default. Determine it once, before dispatching: the response language configured for this session (for example a `Language:` instruction in `CLAUDE.md` or the user's settings) wins; if none is configured, use the language the user wrote the request in. Pass the result to every subagent as `Output language: <language>`.
+The files come out in the language of the conversation, not in English by default. Determine it once, before dispatching: the response language configured for this session (for example a `Language:` instruction in the agent's instruction file — `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` — or the user's settings) wins; if none is configured, use the language the user wrote the request in. Pass the result to every subagent as `Output language: <language>`.
 
 The whole file is in that language: the header labels, their values and the prompt. Translate the four labels once, here, and pass them to every subagent as `Header labels: <label 1> | <label 2> | <label 3> | <label 4>`, so all files of one run carry identical labels. For English they are the labels of the example files (`TOPIC` or `INTERFACE`, `PHILOSOPHY`, `HIDDEN REFERENCE`, `AXIS`); for Polish use `TEMAT` (`INTERFEJS` in the `ui` profile), `FILOZOFIA`, `UKRYTE ODNIESIENIE`, `OŚ`.
 
@@ -42,13 +42,13 @@ The whole file is in that language: the header labels, their values and the prom
 | `art` | `../visual-prompt/references/subagent-brief-art.md` | `../visual-prompt/examples/example-art.txt` |
 | `ui` | `../visual-prompt/references/subagent-brief-ui.md` | `../visual-prompt/examples/example-ui.txt` |
 
-Read the corresponding brief once (Read tool). Paste it verbatim into each subagent call. Note the absolute path of the example file — each subagent gets that path as a format reference.
+Read the corresponding brief once. Paste it verbatim into each subagent call. Note the absolute path of the example file — each subagent gets that path as a format reference.
 
 ### 2. Reserve N file numbers
 
 Filename pattern: `visual-prompt-<slug>-<n>.txt` (the profile is reflected inside the file, not in the name).
 
-Glob the working directory for `visual-prompt-<slug>-*.txt`, then continue after the highest existing number:
+List the files in the working directory that match `visual-prompt-<slug>-*.txt`, then continue after the highest existing number:
 
 ```
 slug    = topic lowercased, hyphenated, max 40 chars
@@ -107,7 +107,12 @@ Same topic, different cultural angle each time.
 
 ### 4. Dispatch N subagents in parallel
 
-Invoking this skill is the opt-in to run it. Prefer the **Workflow tool**, then the `Agent` fallback below. If neither is available, ask whether to produce the directions sequentially and wait for the answer; only with that agreement may the orchestrator write the prompts itself, and never claim agents ran. N is the cap — one subagent per direction, and no extra agent to review, compare, or re-rank what they returned. The refinement checklist inside the brief is the quality gate; the orchestrator only reports paths.
+Invoking this skill is the opt-in to run it. Use the mechanism the current harness offers for running independent subagents in parallel:
+
+- **Claude Code**: prefer the Workflow tool with the reference script below; without it, use the `Agent` fallback below.
+- **Any other harness** (Antigravity, Codex, Copilot CLI): use its own subagent or task-delegation tool, one call per direction, all issued together.
+
+If the harness has no subagent mechanism, ask whether to produce the directions sequentially and wait for the answer; only with that agreement may the orchestrator write the prompts itself, and never claim agents ran. N is the cap — one subagent per direction, and no extra agent to review, compare, or re-rank what they returned. The refinement checklist inside the brief is the quality gate; the orchestrator only reports paths.
 
 Each subagent prompt contains:
 
@@ -116,11 +121,11 @@ Each subagent prompt contains:
 3. The user's topic.
 4. The output language (`Output language: <language>`) and the translated header labels (`Header labels: ...`).
 5. The assigned absolute file path: `<cwd>/visual-prompt-<slug>-<n>.txt`.
-6. The absolute path of the profile example file (`example-art.txt` / `example-ui.txt`) — a format reference the subagent Reads before writing. The examples are English; they show the layout, not the language or the labels.
+6. The absolute path of the profile example file (`example-art.txt` / `example-ui.txt`) — a format reference the subagent reads before writing. The examples are English; they show the layout, not the language or the labels.
 
 Each subagent writes exactly one file and replies with its absolute path.
 
-Reference workflow script:
+Reference workflow script (Claude Code Workflow tool):
 
 ```javascript
 export const meta = {
@@ -136,7 +141,7 @@ const paths = await parallel(args.directions.map(d => () =>
 return paths.filter(Boolean)
 ```
 
-**Fallback (no Workflow tool):** in **one** assistant message, call the `Agent` tool N times with `subagent_type: "general-purpose"` — one call per direction, same prompt contents. Identical logic, same N-agent cap.
+**Claude Code fallback (no Workflow tool):** in **one** assistant message, call the `Agent` tool N times with `subagent_type: "general-purpose"` — one call per direction, same prompt contents. Identical logic, same N-agent cap.
 
 ### 5. Report back
 

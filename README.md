@@ -34,6 +34,8 @@ Wtyczki, których nie ma w tabeli, potrzebują tylko Claude Code.
 | --- | --- |
 | `babysit-pr` | `git`, `jq` i `gh` zalogowane do GitHuba |
 
+`visual-prompt` działa też w Antigravity. Zainstaluj ją poleceniem `agy plugin install https://github.com/ethantiv/agents-plugins/tree/main/plugins/visual-prompt`, które konwertuje wtyczkę z formatu Claude Code.
+
 Żeby zmienić sposób scalania w `babysit-pr`, ustaw `BABYSIT_MERGE_METHOD` na `merge` (domyślnie), `squash` albo `rebase`. Jeśli workflow recenzji nazywa się inaczej niż `claude-code-review.yml`, ustaw `BABYSIT_REVIEW_WORKFLOW`.
 
 ## Licencja

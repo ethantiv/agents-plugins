@@ -91,7 +91,7 @@ AXIS: <axis label>
 
 The layout above shows the English labels. In the file, replace `TOPIC`, `PHILOSOPHY`, `HIDDEN REFERENCE` and `AXIS` with the four `Header labels` the orchestrator gave you, in that order, uppercase, each followed by a colon. Everything after each colon and the prompt text are in the `Output language` too, so no English is left in a non-English file.
 
-The orchestrator's message includes the absolute path of a complete example file — Read it before writing. The example is English; copy its layout and register, not its language or its labels.
+The orchestrator's message includes the absolute path of a complete example file — read it before writing. The example is English; copy its layout and register, not its language or its labels.
 
 ## Step 5 — Reply
 

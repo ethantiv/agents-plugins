@@ -12,7 +12,7 @@ Force the **`ui` profile** of the shared visual-prompt orchestrator.
 
 ## Interface description
 
-`$ARGUMENTS` carries the interface description. If it is empty, take the description from the user's message that triggered this skill; if there is still none, ask one short question — what interface should the mockup show? — and wait for the answer.
+The interface description is the text given with the invocation of this skill. If there is none, take the description from the user's message that triggered this skill; if there is still none, ask one short question — what interface should the mockup show? — and wait for the answer.
 
 ## Steps
 
@@ -22,11 +22,11 @@ Read the orchestrator and the `ui` brief, then follow the orchestrator exactly:
 2. Read `../visual-prompt/references/subagent-brief-ui.md`.
 3. Run the orchestrator steps with the profile fixed to `ui`:
    - Determine the count N (stated in the request, for example `--count 5`; otherwise 3) and the output language (the session's configured response language, otherwise the language of the user's request), and translate the header labels into it.
-   - Reserve N file numbers in the current working directory (Glob).
+   - Reserve N file numbers in the current working directory.
    - Seed N contrasting `ui`-profile directions (movement, essence, hidden reference, axis), using the `ui` contrast axes.
    - Dispatch N subagents in parallel as the orchestrator's step 4 describes — each pasted the verbatim content of `subagent-brief-ui.md` plus its seeded direction, the output language, the header labels, assigned file path, and the absolute path of `examples/example-ui.txt`.
    - Report back with exactly N lines: `<path> — <axis>`.
 
 The deliverable is an artistic prompt for a text-to-image generator describing a **mockup-as-art-piece** — not a wireframe spec, not a flat product screenshot, not a UX deliverable.
 
-Use N independent subagents unless the user approved the sequential fallback described above.
+Use N independent subagents unless the user approved the sequential fallback described in the orchestrator's step 4.

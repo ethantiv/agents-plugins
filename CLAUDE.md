@@ -15,7 +15,7 @@ bash plugins/babysit-pr/scripts/test/test-pr-snapshot.sh
 
 ## Manifests
 
-Each plugin lives in `plugins/<name>/` with skills auto-discovered from `skills/<skill>/SKILL.md`. The plugins target Claude Code only. `.claude-plugin/marketplace.json` lists every plugin; its `description` mirrors the plugin's `.claude-plugin/plugin.json` description.
+Each plugin lives in `plugins/<name>/` with skills auto-discovered from `skills/<skill>/SKILL.md`. The plugins target Claude Code; `visual-prompt` is also written to run in Antigravity (`agy plugin install` converts the Claude Code manifest), so keep its skills free of Claude-only substitutions such as `$ARGUMENTS` and name Claude Code tools only as one harness's option. `.claude-plugin/marketplace.json` lists every plugin; its `description` mirrors the plugin's `.claude-plugin/plugin.json` description.
 
 When changing a plugin's behavior, bump its `version` in `plugin.json`. When adding a plugin, update the marketplace and the Polish README (plugin list and `Wymagania`).
 
