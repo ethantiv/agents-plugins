@@ -12,7 +12,7 @@
     },
     {
       "name": "docstyle",
-      "description": "Two skills for prose. docstyle applies the Google developer documentation style guide when creating, editing, or auditing technical documentation, and ships the full guide (70 pages) as local references with a topic index. unslop removes telltale signs of AI writing (per Wikipedia's \"Signs of AI writing\") from Polish and English text, plus Polish officialese. Both edit files in place; --audit reports findings without edits. A SessionStart hook also applies the structural rules and the Polish style rules to Polish chat replies; /docstyle:docstyle on|off toggles it (default on).",
+      "description": "Apply the Google developer documentation style guide when creating, editing, or auditing technical documentation. Edits files in place; --audit reports findings without edits. Ships the full guide as local references with a topic index. No session hooks or chat styling.",
       "source": "./plugins/docstyle"
     },
     {

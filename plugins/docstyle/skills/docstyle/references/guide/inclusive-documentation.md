@@ -67,6 +67,20 @@ Point to **File** , and then click **New**. | Hover over **File** , and hit **Ne
   
 For guidance about specific terms, see the [Word list](/style/word-list).
 
+## Use precise, objective language
+
+Use precise, objective language so that all readers can gather the same information from your writing. Don't use vague or subjective language. What's _simple_ or _quick_ for an experienced engineer might be complex or time consuming for someone new to the product. To prevent introducing subjectivity in your writing, avoid the following:
+
+  * Words like [simple, simply](/style/word-list#simple), [easy, easily](/style/word-list#easy), and [quick, quickly](/style/word-list#quick), which introduce an opinion that might not reflect the user's experience.
+  * Words like [careful, carefully](/style/word-list#careful) or _thorough, thoroughly_ , which provide unclear instruction or imply either that not all tasks require the user's full attention or that the user is usually careless or inattentive.
+  * Words like [proper, properly](/style/word-list#proper), which are unclear and can assert opinions of superiority.
+
+Recommended | Not recommended  
+---|---  
+Review the audit logs for security issues. For example, ensure that the user accounts have multi-factor authentication enabled. | Make sure that you carefully and thoroughly review all of the audit logs for potential security issues.  
+To verify that the daemon is running, run `systemctl status _DAEMON_NAME_` and confirm that the output shows `Active: active (running)`. | Ensure the daemon is properly installed and running.  
+Open the configuration file and add your custom key. | Simply open the configuration file to quickly add your custom key.  
+  
 ## Write diverse and inclusive examples
 
 Write documentation for a [global audience](/style/translation#be-inclusive). Use diverse names, genders, ages, and locations in examples. Keep the following advice in mind:

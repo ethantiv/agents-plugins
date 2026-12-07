@@ -321,6 +321,10 @@ Use _can_ in the following ways:
 canary link
     Don't use _canary_ as a verb, and don't use _canarying_.
      When possible, avoid [jargon](/style/jargon) like _canary_ and _canary testing_. If you use one of these phrases, define it on first use or provide a link to the definition, and use it consistently throughout the document. 
+careful, carefully link
+     Avoid telling a user to perform an action _carefully_ , which can sound condescending or imply that other steps don't require much attention. For more information, see [Use precise, objective language](/style/inclusive-documentation#subjective-language). 
+     Recommended: Enter the API key that appears in the console. 
+     Not recommended: Make sure to enter the API key carefully. 
 cell phone, cellphone link
      Don't use. Instead, use _mobile phone_ , or if you're talking about more than phones, then use _mobile device_. 
      It's OK to use _phone_ (without _mobile_) when the context is clear.      cellular data link
@@ -583,7 +587,7 @@ earlier link
      In Android documentation, don't use _earlier_ for a range of version numbers. Instead, use _lower_. 
      When referring to a position in a document, use _earlier_ or _preceding_ , not _higher_. 
 easy, easily link
-     What might be easy for you might not be easy for others. Try eliminating this word from the sentence because usually the same meaning can be conveyed without it. 
+     What might be easy for you might not be easy for others. Try eliminating this word from the sentence because usually the same meaning can be conveyed without it. For more information, see [Use precise, objective language](/style/inclusive-documentation#subjective-language). 
 ecommerce link
     Not _e-commerce_.
 edge availability domain link
@@ -1371,13 +1375,17 @@ primitive link
      Use with caution. Don't use _primitive_ in a disparaging sense. 
 project link
      In Google Cloud documentation, use _Google Cloud project_ on first mention and in any context in which there might be ambiguity about what kind of project you're referring to. 
+proper, properly link
+     Avoid _proper_ and _properly_ , which are vague and can imply subjective judgments of correctness or superiority. Instead, focus on describing the technical details. For more information, see [Use precise, objective language](/style/inclusive-documentation#subjective-language). 
+     Recommended: Verify that the port is open and accepting connections. 
+     Not recommended: Ensure the port is properly configured. 
 pros link
      Don't use. Instead, use a more precise term, such as _advantages_. 
 
 ### Q
 
 quick, quickly link
-     What might be quick for you might not be quick for others. Try eliminating this word from the sentence because usually the same meaning can be conveyed without it. 
+     What might be quick for you might not be quick for others. Try eliminating this word from the sentence. For more information, see [Use precise, objective language](/style/inclusive-documentation#subjective-language). 
 quota link
      In API contexts, often refers to API usage limits. Where possible, it's best to use a more specific term, such as _usage limit_ ; the word _quota_ means many different things to many different people. 
      In some contexts, such as Google Cloud documentation, the standard term is _quota_ , so use that term. 
@@ -1509,7 +1517,7 @@ sign-on, sign on link
 sign-out (noun or adjective), sign out (verb) link
     Not _log out_ or _signout_.
 simple, simply link
-     What might be simple for you might not be simple for others. Try eliminating this word from the sentence because usually the same meaning can be conveyed without it. 
+     What might be simple for you might not be simple for others. Try eliminating this word from the sentence because usually the same meaning can be conveyed without it. For more information, see [Use precise, objective language](/style/inclusive-documentation#subjective-language). 
 since link
      If you mean _because_ , then use _because_ instead of _since_. _Since_ is ambiguous; it can refer to the passage of time. _Because_ refers to causation or the reason for something. 
 single most link
@@ -1696,11 +1704,11 @@ user link
 user base link
     Not _userbase_.
 using link
-     Where _using_ might have more than one interpretation, use _by using_ or _that use_ instead to help clarify the logic of the sentence. 
+     To avoid ambiguity, prefer _by using_ or _that use_ to help clarify the logic of the sentence. 
      Recommended: Remove the Compute Engine VMs by using the test tag. 
      Recommended: Identify the service accounts that use the Google Cloud console. 
      Not recommended: Filter the IAM roles using custom permissions. 
-     It's OK to use _using_ (or _with_) when misinterpretation is unlikely. 
+     In cases where misinterpretation is very unlikely, it's OK to use _using_ (or _with_). 
      Recommended: You can connect to Cloud SQL using IAM database authentication. 
 UTF link
      Include the hyphen in the names of Unicode encodings, such as _UTF-8_ , _UTF-16_ , and _UTF-32_.      utilize, utilization link

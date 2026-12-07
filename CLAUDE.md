@@ -2,7 +2,7 @@
 
 ## What this is
 
-A plugin marketplace (`ethantiv-plugins`) published from `ethantiv/agents-plugins`. Almost everything is prompt content (`SKILL.md` plus `references/`, `assets/`, `examples/`); the only executable code is in `plugins/babysit-pr/scripts/` (bash + `gh` + `jq`) and `plugins/docstyle/hooks/` (bash). There is no build step and no package manager.
+A plugin marketplace (`ethantiv-plugins`) published from `ethantiv/agents-plugins`. Almost everything is prompt content (`SKILL.md` plus `references/`, `assets/`, `examples/`); the only executable code is in `plugins/babysit-pr/scripts/` (bash + `gh` + `jq`). There is no build step and no package manager.
 
 ## Tests
 
@@ -11,7 +11,6 @@ No test runner; each test file is a standalone self-check that exits non-zero on
 ```bash
 bash plugins/babysit-pr/scripts/test/test-auto-gate.sh
 bash plugins/babysit-pr/scripts/test/test-pr-snapshot.sh
-bash plugins/docstyle/hooks/test/test-chat-style.sh
 ```
 
 ## Manifests
@@ -39,9 +38,9 @@ Constraints behind the scripts:
 - `restart-review.sh`, behavior: it cancels every in-progress run of that workflow on the branch so none publishes stale findings, then reruns the latest run. `gh run rerun` uses that run's commit; after a push the latest run is the push-triggered one, so it already targets the new HEAD.
 - `restart-review.sh`, wait loop: a run can be rerun only after it leaves the in-progress state, so the script waits until the cancellation of the run being rerun settles (about 60 s limit).
 
-## docstyle chat-style hook
+## docstyle references
 
-`plugins/docstyle/hooks/hooks.json` registers a SessionStart hook; `hooks.json` runs `chat-style.sh` three times (`core`, `polish-a`, `polish-b`) because Claude Code swaps hook stdout over 10,000 characters for a file path and a preview. The hook targets Polish chat only: `core` prints a preamble with the structural rules and two limits (cluster rule, register restraint); the Polish parts print `references/polish/plain-polish.md` and `polish-patterns.md`, split at the `## Formulaic AI Structures` heading. `skills/docstyle/references/polish/` and the miodkuj files in `skills/unslop/references/` are verbatim copies of [miodkuj](https://github.com/bartekpucek/miodkuj) (MIT); refresh them from upstream instead of editing. The unslop skill (`/docstyle:unslop`) lives in the same plugin and reads the Polish catalog through `../docstyle/references/polish/`, so keep the single copy there; unslop's overrides of the catalog are in its `SKILL.md` (`## Polish catalog notes`). `/docstyle:unslop --docs` chains the docstyle workflow after the unslop pass. `/docstyle:docstyle off|on` creates or removes the flag file `${CLAUDE_CONFIG_DIR:-~/.claude}/docstyle-chat-off`, which silences the hook.
+`plugins/docstyle/skills/docstyle/references/guide/` holds one markdown file per page of the [Google developer documentation style guide](https://developers.google.com/style), converted with `html2text` (`body_width = 0`); `references/index.md` maps topics to pages. Refresh pages from upstream instead of editing them: `guide/whats-new.md` lists which pages changed.
 
 ## Distribution
 

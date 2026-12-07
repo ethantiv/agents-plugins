@@ -53,6 +53,8 @@ Recommended: Request no more than one token.
 
 Not recommended: Only request one token.
 
+  * Describe technical details in precise, technical terms. Avoid subjective modifiers such as _simply_ , _properly_ , or _carefully_. Subjective words can be vague. For more information, see [Avoid subjective language](/style/inclusive-documentation#subjective-language).
+
 ### Use active voice and present tense
 
   * Use [present tense](/style/tense) and avoid complex or uncommon verb forms.

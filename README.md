@@ -4,8 +4,6 @@ Marketplace wtyczek dla [Claude Code](https://claude.com/claude-code).
 
 Dostępne wtyczki: `babysit-pr`, `docstyle`, `eli`, `refine` i `visual-prompt`. Wtyczki są od siebie niezależne, więc instaluj tylko te, których potrzebujesz.
 
-Wtyczka `docstyle` ma dwa skille: `docstyle` stosuje przewodnik stylu Google do dokumentacji technicznej, a `unslop` usuwa z tekstu wzorce pisania AI. Jeśli masz zainstalowaną dawną wtyczkę `unslop`, odinstaluj ją i używaj `/docstyle:unslop`.
-
 ## Instalacja
 
 1. Dodaj marketplace:

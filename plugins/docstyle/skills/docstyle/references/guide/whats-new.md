@@ -4,6 +4,17 @@
 
 This page provides a summary of significant changes to the style guide.
 
+## October 16, 2026
+
+New guidance or change | Page  
+---|---  
+Added generalized guidance about avoiding subjective language, including words like _simply_ , _quickly_ , _properly_ , and _carefully_. | [Write inclusive documentation](/style/inclusive-documentation),  
+[Write for a global audience](/style/translation),  
+[Word list](/style/word-list)  
+Added guidance about limiting the use of participles and gerunds to improve clarity for a global audience. In particular, when _using_ is ambiguous, consider _by using_ or _that use_. | [Write for a global audience](/style/translation),  
+[Word list](/style/word-list)  
+Simplified guidance against using _vice versa_ , and added examples. | [Word list](/style/word-list)  
+  
 ## July 7, 2026
 
 New guidance or change | Page  
