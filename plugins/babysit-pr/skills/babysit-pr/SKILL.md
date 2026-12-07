@@ -4,10 +4,9 @@ description: >
   This skill should be used when the user asks to "babysit a PR", "monitor my
   PR", "watch the PR", "autofix my PR locally", "fix CI failures on my PR",
   "keep my PR green and merge it", or invokes /babysit-pr. It is the local
-  equivalent of Claude Code's built-in autofix-pr: it polls the current pull
-  request with gh, pushes fixes for failing CI, review comments requesting
-  changes, and merge conflicts, and once a pass is clean merges the PR and
-  deletes its branch.
+  equivalent of autofix-pr: it polls the current pull request with gh, pushes
+  fixes for failing CI, review comments requesting changes, and merge
+  conflicts, and once a pass is clean merges the PR and deletes its branch.
 argument-hint: "[PR number] [--loop [interval]] [--push [interval]]"
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob, Skill, CronList, CronDelete, ScheduleWakeup
 ---
@@ -16,21 +15,26 @@ allowed-tools: Bash, Read, Edit, Write, Grep, Glob, Skill, CronList, CronDelete,
 
 Run **one monitoring pass** over a pull request: detect its state, fix what is broken, push the fix to the PR branch, then report. This is the local-session counterpart of the built-in `autofix-pr` command — the difference is that a local session receives no GitHub webhooks, so state is gathered by polling `gh` rather than arriving as push notifications.
 
-One pass is deliberate: continuity comes from running this skill under the `/loop` skill, e.g. `/loop 10m /babysit-pr` — the `--loop` flag sets that up (Step 0). Each pass is self-contained; when the job is finished, end the loop yourself (see "Stopping the loop").
+One pass is deliberate: continuity comes from running this skill under a recurring scheduler (for example `/loop 10m /babysit-pr` in Claude Code or `schedule` in Antigravity) — the `--loop` flag sets that up (Step 0). Each pass is self-contained; when the job is finished, end the loop yourself (see "Stopping the loop").
 
 **Auto-merge is always on.** After **one clean pass** (green CI, no conflicts, no open reviewer comments) merge the PR, delete its branch, and stop the loop. See Step 4.
 
-`Bash` is unscoped on purpose: each repo has its own lint and test commands. The pushes and merges it allows are bounded by the rules below.
+Shell access is unscoped on purpose: each repo has its own lint and test commands. The pushes and merges it allows are bounded by the rules below.
+
+The bundled helper scripts live in `scripts/` next to this `SKILL.md` (`scripts/pr-snapshot.sh`, `scripts/restart-review.sh`, `scripts/auto-gate.sh`). Resolve their absolute path from this skill's directory before running them.
 
 ## Stopping the loop
 
-Several paths below end the job for good: the PR is merged or closed, there is no PR, the session is on the default branch, or `gh` is missing. On any of them **stop the loop yourself** — never end the turn asking the user to press `Esc`:
+Several paths below end the job for good: the PR is merged or closed, there is no PR, the session is on the default branch, or `gh` is missing. On any of them **stop the loop yourself** — never end the turn asking the user to interrupt manually if your harness provides a stop tool:
 
-1. Call `CronList` and find the job whose prompt runs `babysit-pr` for this PR: it contains `babysit-pr` followed by this PR's number, or by no number at all. Never delete a job that names a different PR number.
-2. Call `CronDelete` with that job's `id`.
-3. If no such cron job is listed, the loop is self-paced — call `ScheduleWakeup` with `stop: true` instead.
+- **Claude Code:**
+  1. Call `CronList` and find the job whose prompt runs `babysit-pr` for this PR: it contains `babysit-pr` followed by this PR's number, or by no number at all. Never delete a job that names a different PR number.
+  2. Call `CronDelete` with that job's `id`.
+  3. If no such cron job is listed, the loop is self-paced — call `ScheduleWakeup` with `stop: true` instead.
+- **Antigravity (`agy`):** call `manage_task` with `Action: "list"` to find the recurring schedule for this PR (matching `babysit-pr` and this PR's number, or no number), then `manage_task` with `Action: "kill"` on that `TaskId`.
+- **Other harnesses:** cancel the recurring job with the harness's scheduler tool if one exists.
 
-Do this **before** writing the report, then say in the report that the loop is stopped. Only if both tools are unavailable in the session, fall back to asking the user for `Esc` — and say why.
+Do this **before** writing the report, then say in the report that the loop is stopped. Only if no scheduler stop tool is available in the session, fall back to telling the user that the loop can be stopped — and say why.
 
 ## When NOT to use
 
@@ -40,22 +44,25 @@ Do this **before** writing the report, then say in the report that the loop is s
 
 ## Step 0 — Parse flags
 
-Parse `$ARGUMENTS` first: a bare integer is the PR number; `--loop` and `--push` change the mode. A token right after either flag that looks like a duration (`5m`, `30m`, `1h`) is the loop interval; the default is `10m`. Both flags accept the same interval argument.
+Parse the arguments from the user's invocation: a bare integer is the PR number; `--loop` and `--push` change the mode. A token right after either flag that looks like a duration (`5m`, `30m`, `1h`) is the loop interval; the default is `10m`. Both flags accept the same interval argument.
 
-- **`--push [interval]`**: the branch has unpushed or uncommitted work and no PR yet. Two mandatory tool calls, in order: **(1)** commit, push, and open the PR — invoke the `commit-commands:commit-push-pr` skill; if that skill is not available, commit the work yourself, then run `git push -u origin HEAD && gh pr create --fill`; **(2)** invoke the `loop` skill (see `--loop` below) with the new PR's number. Step (2) is not optional and not the user's job — the flag *is* the request to start the loop. After step (1), do **not** slide into Step 1, do not run "one first pass", and do not end the turn telling the user to run `/loop` themselves; the only correct next action is the `loop` skill invocation.
-- **`--loop [interval]`**: do **not** run any monitoring pass yourself — with this flag, Steps 1–5 are executed only by the loop's future iterations, never in this turn. Invoke the `loop` skill via the Skill tool with args `<interval> /babysit-pr` (append the PR number if one was given, e.g. `10m /babysit-pr 123`), then end the turn. A `--loop`/`--push` turn that ends without a completed `loop` skill invocation is a bug.
+- **`--push [interval]`**: the branch has unpushed or uncommitted work and no PR yet. Two mandatory actions, in order: **(1)** commit, push, and open the PR — invoke the `commit-commands:commit-push-pr` skill if available; otherwise commit the work yourself, then run `git push -u origin HEAD && gh pr create --fill`; **(2)** schedule the recurring loop (see `--loop` below) with the new PR's number. Step (2) is not optional and not the user's job — the flag *is* the request to start the loop. After step (1), do **not** slide into Step 1 and do not run "one first pass"; schedule the loop (or report if this harness has no scheduler).
+- **`--loop [interval]`**: do **not** run any monitoring pass yourself — with this flag, Steps 1–5 are executed only by the loop's future iterations, never in this turn. Start the recurring loop using the current harness's scheduler, then end the turn:
+  - **Claude Code:** invoke the `loop` skill via the Skill tool with args `<interval> /babysit-pr` (append the PR number if one was given, e.g. `10m /babysit-pr 123`).
+  - **Antigravity (`agy`):** call `schedule` with a `CronExpression` matching `<interval>` (for example `*/10 * * * *` for `10m`) and a `Prompt` instructing to run `babysit-pr` for the PR number (or current branch).
+  - **Harnesses without a scheduler (for example Codex CLI):** state in one line that this harness has no built-in recurring loop, and run a single pass starting at Step 1 instead.
 - **No flags**: run one pass, starting at Step 1.
 
 ## Step 1 — Snapshot the PR
 
-Fetch first, so the snapshot compares against the real remote branch, then snapshot. Save the output to a file in the git directory — shell variables do not survive between Bash calls, and Step 4 reads this file:
+Fetch first, so the snapshot compares against the real remote branch, then snapshot using `scripts/pr-snapshot.sh` (resolved from this skill's directory). Save the output to a file in the git directory — shell variables do not survive between shell calls, and Step 4 reads this file:
 
 ```bash
 git fetch --quiet origin
 # no PR number given: resolve the open PR for the current branch
-"${CLAUDE_PLUGIN_ROOT}/scripts/pr-snapshot.sh" | tee "$(git rev-parse --git-path babysit-pr-snapshot.json)"
+"<skill-dir>/scripts/pr-snapshot.sh" | tee "$(git rev-parse --git-path babysit-pr-snapshot.json)"
 # PR number given, e.g. 123
-"${CLAUDE_PLUGIN_ROOT}/scripts/pr-snapshot.sh" 123 | tee "$(git rev-parse --git-path babysit-pr-snapshot.json)"
+"<skill-dir>/scripts/pr-snapshot.sh" 123 | tee "$(git rev-parse --git-path babysit-pr-snapshot.json)"
 ```
 
 The script prints one JSON object and never mutates anything. Branch on `.status` before doing anything else:
@@ -141,7 +148,7 @@ The single push triggers one bot run, and by then the fixed threads already read
 A review run that started *before* your resolves reads the pre-resolve thread state and re-posts findings you just handled. So whenever this pass resolved a thread, run once — right after the push, or right after resolving if the pass pushes nothing:
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/restart-review.sh"
+"<skill-dir>/scripts/restart-review.sh"
 ```
 
 It no-ops when no review is in progress. Otherwise it cancels every in-flight run and reruns the most recent one (after a push, that is the run the push triggered, so it targets the new HEAD). Pass the review workflow name (or set `$BABYSIT_REVIEW_WORKFLOW`) if it is not `claude-code-review.yml`.
@@ -160,7 +167,7 @@ It no-ops when no review is in progress. Otherwise it cancels every in-flight ru
 Feed the Step 1 snapshot file to the gate (no extra `gh` calls):
 
 ```bash
-"${CLAUDE_PLUGIN_ROOT}/scripts/auto-gate.sh" < "$(git rev-parse --git-path babysit-pr-snapshot.json)"
+"<skill-dir>/scripts/auto-gate.sh" < "$(git rev-parse --git-path babysit-pr-snapshot.json)"
 ```
 
 It prints `{clean, sha}`. "Clean" is positive confirmation of mergeability (`mergeStateStatus == CLEAN` plus no failing/pending checks, no conflicts, no open review threads, no changes-requested reviews, no unpushed local commits) — not mere absence of red, so an empty CI rollup right after a push does not look clean. `sha` is the PR head GitHub evaluated. One clean pass is enough: `clean == true` means merge.

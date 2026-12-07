@@ -2,24 +2,30 @@
 
 ## What this is
 
-A plugin marketplace (`ethantiv-plugins`) published from `ethantiv/agents-plugins`. Almost everything is prompt content (`SKILL.md` plus `references/`, `assets/`, `examples/`); the only executable code is in `plugins/babysit-pr/scripts/` (bash + `gh` + `jq`). There is no build step and no package manager.
+A multi-agent plugin and skill repository (`ethantiv-plugins`) published from `ethantiv/agents-plugins`. Almost everything is prompt content (`SKILL.md` plus `references/`, `assets/`, `examples/`); the only executable code is in `plugins/babysit-pr/skills/babysit-pr/scripts/` (bash + `gh` + `jq`) and `scripts/validate.sh`. There is no build step and no package manager.
 
 ## Tests
 
-No test runner; each test file is a standalone self-check that exits non-zero on failure. They run from any directory:
+Run the repository validator (checks skill portability, relative links, marketplace manifest sync, and runs all executable tests):
 
 ```bash
-bash plugins/babysit-pr/scripts/test/test-auto-gate.sh
-bash plugins/babysit-pr/scripts/test/test-pr-snapshot.sh
+bash scripts/validate.sh
+```
+
+Individual test files are standalone self-checks that exit non-zero on failure and run from any directory:
+
+```bash
+bash plugins/babysit-pr/skills/babysit-pr/scripts/test/test-auto-gate.sh
+bash plugins/babysit-pr/skills/babysit-pr/scripts/test/test-pr-snapshot.sh
 ```
 
 ## Manifests
 
-Each plugin lives in `plugins/<name>/` with skills auto-discovered from `skills/<skill>/SKILL.md`. The plugins target Claude Code; `visual-prompt` is also written to run in Antigravity (`agy plugin install` converts the Claude Code manifest), so keep its skills free of Claude-only substitutions such as `$ARGUMENTS` and name Claude Code tools only as one harness's option. `.claude-plugin/marketplace.json` lists every plugin; its `description` mirrors the plugin's `.claude-plugin/plugin.json` description.
+Each plugin lives in `plugins/<name>/` with skills auto-discovered from `skills/<skill>/SKILL.md`. All skills are written to be harness-agnostic across Claude Code, Antigravity (`agy plugin install` converts the Claude Code manifest), and Agent Skills consumers (such as Codex CLI): keep every `SKILL.md` free of Claude-only substitutions such as `$ARGUMENTS` and `${CLAUDE_PLUGIN_ROOT}`, bundle helper scripts inside the skill directory, and name harness-specific tools only as per-harness options. `.claude-plugin/marketplace.json` lists every plugin; its `description` mirrors the plugin's `.claude-plugin/plugin.json` description.
 
-When changing a plugin's behavior, bump its `version` in `plugin.json`. When adding a plugin, update the marketplace and the Polish README (plugin list and `Wymagania`).
+When changing a plugin's behavior, bump its `version` in `plugin.json`. When adding a plugin, update the marketplace and the Polish README (compatibility table and installation instructions).
 
-Skills reference bundled files by paths relative to their `SKILL.md` (`references/index.md`); only `babysit-pr` uses `${CLAUDE_PLUGIN_ROOT}/...`.
+Skills reference bundled files (including `references/`, `examples/`, and `scripts/`) by paths relative to their `SKILL.md`.
 
 ## babysit-pr architecture
 

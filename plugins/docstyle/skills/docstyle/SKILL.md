@@ -8,14 +8,14 @@ allowed-tools: Read, Edit, Grep, Glob
 
 # docstyle — apply the Google developer documentation style guide
 
-Edit the document(s) in `$ARGUMENTS` **in place** so they follow the [Google developer documentation style guide](https://developers.google.com/style). Preserve the meaning, the facts, and the technical content; change wording, style, and formatting. The full guide (70 pages) is available locally under [references/guide/](references/guide/) — never answer a style question from memory when the relevant page is one `Read` away.
+Edit the target document(s) from the user's request **in place** so they follow the [Google developer documentation style guide](https://developers.google.com/style). Preserve the meaning, the facts, and the technical content; change wording, style, and formatting. The full guide (70 pages) is available locally under [references/guide/](references/guide/) — never answer a style question from memory when the relevant page is right there to read.
 
 ## Workflow
 
-1. **Resolve targets.** If `$ARGUMENTS` contains the flag `--audit`, strip it and run in audit mode (see below) instead of editing. The rest of `$ARGUMENTS` may hold one or more file paths or a directory (expand it with `Glob` pattern `**/*.md`; other extensions inside a directory are skipped — name them explicitly to include them). Empty → if documentation writing is already in progress in the conversation, skip the workflow and apply the guide to all documentation prose produced from that point on; otherwise ask in one sentence which file to fix — don't guess.
+1. **Resolve targets.** If the request includes the `--audit` flag (or asks for an audit without editing), run in audit mode (see below) instead of editing. The request may name one or more file paths or a directory (find `**/*.md` files inside a directory; other extensions inside a directory are skipped — name them explicitly to include them). No target given → if documentation writing is already in progress in the conversation, skip the workflow and apply the guide to all documentation prose produced from that point on; otherwise ask in one sentence which file to fix — don't guess.
 2. **Read each file whole** (long files in sequential chunks). Apply the core rules below directly; they cover most findings.
-3. **Consult the guide for anything beyond the core rules.** `Read` [references/index.md](references/index.md) — a topic → page map — and load only the pages matching the issues actually present in the text. For rulings on a specific term (for example "allowlist", "click", "e-mail", "please"), `Grep` [references/guide/word-list.md](references/guide/word-list.md) for the term instead of reading the whole page.
-4. **Fix with surgical `Edit` calls** — sentence-level replacements, not a wholesale rewrite. The author's structure and voice stay; the style violations go.
+3. **Consult the guide for anything beyond the core rules.** Read [references/index.md](references/index.md) — a topic → page map — and load only the pages matching the issues actually present in the text. For rulings on a specific term (for example "allowlist", "click", "e-mail", "please"), search [references/guide/word-list.md](references/guide/word-list.md) for the term instead of reading the whole page.
+4. **Fix with surgical in-place edits** — sentence-level replacements, not a wholesale rewrite. The author's structure and voice stay; the style violations go.
 5. **Summarize in chat** when done: per file, counts for the main rule categories touched and one or two before → after examples, each citing the guide page that motivated it. Write the summary in the conversation language.
 
 Hard rules:

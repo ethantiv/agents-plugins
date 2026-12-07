@@ -1,6 +1,6 @@
 {
   "name": "docstyle",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Apply the Google developer documentation style guide when creating, editing, or auditing technical documentation. Edits files in place; --audit reports findings without edits. Ships the full guide as local references with a topic index. No session hooks or chat styling.",
   "author": {
     "name": "Mirek Zaniewicz"

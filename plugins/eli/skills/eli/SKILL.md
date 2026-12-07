@@ -8,13 +8,13 @@ allowed-tools: Read, Grep, Glob, WebSearch, WebFetch
 
 # eli — explain like I'm an intern
 
-Explain the subject in `$ARGUMENTS` to **a smart, mature adult who just doesn't know this domain yet** — a sharp new intern on day one. Not a child. Assume general intelligence and life experience; assume **zero** field-specific knowledge unless the user indicates otherwise, and define unfamiliar jargon.
+Explain the subject from the user's request to **a smart, mature adult who just doesn't know this domain yet** — a sharp new intern on day one. Not a child. Assume general intelligence and life experience; assume **zero** field-specific knowledge unless the user indicates otherwise, and define unfamiliar jargon.
 
-**Answer in the language of the user's request**; default to Polish when it is unclear. Keep code identifiers, commands, and quoted source unchanged. These instructions stay in English.
+**Answer in the language of the conversation** (the session's configured response language wins; otherwise use the language the user wrote the request in). Keep code identifiers, commands, and quoted source unchanged. These instructions stay in English.
 
 ## Resolve the subject
 
-- **No subject in `$ARGUMENTS` or the user’s message** → use a clear referent from the conversation (for example, "explain that"). If none is clear, ask in one sentence what to explain.
+- **No subject in the user's request** → use a clear referent from the conversation (for example, "explain that"). If none is clear, ask in one sentence what to explain.
 - **Code** → explain *that* code, not the abstract concept, reading only what you need:
   - **Existing file path** → read it.
   - **Directory** → list it and read only the entry points.

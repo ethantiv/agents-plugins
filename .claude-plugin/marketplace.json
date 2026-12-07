@@ -1,13 +1,13 @@
 {
   "name": "ethantiv-plugins",
-  "description": "Claude Code plugins by Mirosław Zaniewicz.",
+  "description": "Agent plugins by Mirosław Zaniewicz.",
   "owner": {
     "name": "Mirosław Zaniewicz"
   },
   "plugins": [
     {
       "name": "babysit-pr",
-      "description": "Local equivalent of autofix-pr: monitor and fix the current PR (CI failures, review comments, merge conflicts) in the local Claude Code session, then merge it and delete its branch once a pass is clean",
+      "description": "Local equivalent of autofix-pr: monitor and fix the current PR (CI failures, review comments, merge conflicts) in a local agent session, then merge it and delete its branch once a pass is clean",
       "source": "./plugins/babysit-pr"
     },
     {

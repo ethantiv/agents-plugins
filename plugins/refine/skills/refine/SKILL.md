@@ -7,7 +7,7 @@ argument-hint: "<raw, unpolished prompt>"
 
 # refine — clean up a messy prompt, then confirm before acting
 
-Take the raw prompt in `$ARGUMENTS` (or, when that is unavailable, the user's message after the invocation). If there is no prompt text at all, ask in one sentence for the prompt and stop.
+Take the raw prompt from the user's request (the text after the invocation or the message that triggered this skill). If there is no prompt text at all, ask in one sentence for the prompt and stop.
 
 ## Step 1 — refine
 
@@ -30,17 +30,17 @@ Example:
 
 ## Step 2 — show and ask
 
-Print the refined prompt as plain text, with no blockquote (`>`), code fence, tags, preamble, or commentary. Then ask one closed question with `AskUserQuestion` in the user's language with exactly these four options (Polish labels shown; translate for other languages):
+Print the refined prompt as plain text, with no blockquote (`>`), code fence, tags, preamble, or commentary. Then ask one closed question in the conversation language using the current harness's interactive question tool (`AskUserQuestion` in Claude Code, `ask_question` in Antigravity, or a plain numbered list if no interactive question tool is available) with exactly these four options (translate the labels and descriptions to the user's language):
 
-1. **Akceptuję** — run this prompt now.
-2. **Poprawiam** — give notes and get a new version.
-3. **Kopiuj prompt** — copy the refined prompt to the clipboard, run nothing. The option description reads: "Pokażę sam prompt, potem wpisz /copy".
-4. **Odrzucam** — drop it, do nothing.
+1. **Accept** — run this prompt now.
+2. **Revise** — give notes and get a new version.
+3. **Copy prompt** — output only the refined prompt ready to copy, run nothing (in Claude Code, `/copy` copies the last response).
+4. **Reject** — drop it, do nothing.
 
 ## Step 3 — act on the choice
 
-- **Akceptuję** → treat the refined prompt as the user's new request and carry it out now, exactly as if the user had typed it. The refinement rules no longer apply; work normally.
-- **Poprawiam** → ask in one sentence what to change and wait. Apply the notes to the current refined prompt (the notes override it where they conflict, under the same rules as Step 1), then repeat Step 2. Loop until the user accepts or rejects.
-- **Kopiuj prompt** → run no tools. Reply with the refined prompt exactly as shown and nothing else (no preamble, confirmation, fence, or blockquote), and stop: the user's built-in `/copy` copies the last response to the clipboard, also inside containers and over SSH. Do not act on the raw or the refined prompt.
-- **Odrzucam** → reply with one short line confirming nothing was done, and stop. Do not act on the raw or the refined prompt.
-- **Any other free-text answer** → treat it as revision notes (the **Poprawiam** path).
+- **Accept** → treat the refined prompt as the user's new request and carry it out now, exactly as if the user had typed it. The refinement rules no longer apply; work normally.
+- **Revise** → ask in one sentence what to change and wait. Apply the notes to the current refined prompt (the notes override it where they conflict, under the same rules as Step 1), then repeat Step 2. Loop until the user accepts or rejects.
+- **Copy prompt** → run no tools. Reply with the refined prompt exactly as shown and nothing else (no preamble, confirmation, fence, or blockquote), and stop so the user can copy the response cleanly (in Claude Code, `/copy` copies it directly, including inside containers and over SSH). Do not act on the raw or the refined prompt.
+- **Reject** → reply with one short line confirming nothing was done, and stop. Do not act on the raw or the refined prompt.
+- **Any other free-text answer** → treat it as revision notes (the **Revise** path).
